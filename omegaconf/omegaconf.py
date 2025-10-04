@@ -8,6 +8,7 @@ import sys
 import warnings
 from collections import defaultdict
 from contextlib import contextmanager
+from dataclasses import _MISSING_TYPE
 from enum import Enum
 from textwrap import dedent
 from typing import (
@@ -874,6 +875,9 @@ class OmegaConf:
                             f"Input class '{obj.__name__}' is not a structured config. "
                             "did you forget to decorate it as a dataclass?"
                         )
+                    # Change based on: https://github.com/facebookresearch/fairseq/pull/5359#issuecomment-1779816038
+                    elif isinstance(obj, _MISSING_TYPE):
+                        return DictConfig(content={}, parent=parent)
                     else:
                         raise ValidationError(
                             f"Object of unsupported type: '{type(obj).__name__}'"
